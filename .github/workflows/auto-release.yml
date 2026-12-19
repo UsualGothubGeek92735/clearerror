@@ -1,0 +1,73 @@
+name: Auto Release
+
+# Every push to main becomes a new GitHub release with the packaged VSIX and
+# detailed notes generated from the commits. Add [skip release] to a commit
+# message to opt out for that push.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run tests
+        run: npm test
+
+      - name: Work out the next version
+        id: version
+        run: |
+          latest="$(git tag -l 'v*' --sort=-v:refname | head -n1)"
+          if [ -z "$latest" ]; then
+            next="0.1.0"
+          else
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            next="$major.$minor.$((patch + 1))"
+          fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+          echo "Releasing v$next (previous: ${latest:-none})"
+
+      - name: Build the VSIX
+        run: |
+          node scripts/set-version.js "${{ steps.version.outputs.version }}"
+          node scripts/package-vsix.js
+          git checkout -- package.json
+
+      - name: Write detailed release notes
+        run: |
+          mkdir -p dist
+          node scripts/release-notes.js "v${{ steps.version.outputs.version }}" > dist/RELEASE_NOTES.md
+
+      - name: Tag this exact commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${{ steps.version.outputs.version }}" -m "ClearError v${{ steps.version.outputs.version }}" "$GITHUB_SHA"
+          git push origin "v${{ steps.version.outputs.version }}"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            --title "ClearError v${{ steps.version.outputs.version }}" \
+            --notes-file dist/RELEASE_NOTES.md \
+            "dist/clearerror-${{ steps.version.outputs.version }}.vsix"
