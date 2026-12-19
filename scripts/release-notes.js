@@ -18,7 +18,7 @@ const { catalog } = require(path.join(root, 'src', 'catalog.js'));
 
 const version = (process.argv[2] || pkg.version).replace(/^v/, '');
 const tag = `v${version}`;
-const repoUrl = (pkg.repository && pkg.repository.url) || 'https://github.com/UsualGothubGeek92735/clearerror';
+const repoUrl = ((pkg.repository && pkg.repository.url) || 'https://github.com/UsualGothubGeek92735/clearerror').replace(/\.git$/, '');
 
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
