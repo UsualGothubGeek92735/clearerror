@@ -76,6 +76,11 @@
         "category": "ClearError"
       },
       {
+        "command": "clearerror.explainSelection",
+        "title": "Explain Selected Error Text",
+        "category": "ClearError"
+      },
+      {
         "command": "clearerror.refresh",
         "title": "Refresh",
         "category": "ClearError",
@@ -94,7 +99,12 @@
         {
           "command": "clearerror.explainDiagnostic",
           "when": "editorFocus",
-          "group": "clearerror"
+          "group": "clearerror@1"
+        },
+        {
+          "command": "clearerror.explainSelection",
+          "when": "editorHasSelection",
+          "group": "clearerror@2"
         }
       ]
     },

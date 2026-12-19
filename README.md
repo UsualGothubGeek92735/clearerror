@@ -50,7 +50,7 @@ Just code. When a problem appears:
 - or hover the squiggly line,
 - or press `Ctrl+.` (`Cmd+.` on macOS) on the problem and pick **ClearError: Explain this problem in plain English**.
 
-To explain a message that isn't in the editor, run **ClearError: Explain an Error Message…** from the Command Palette and paste it in.
+To explain a message that isn't in the editor, run **ClearError: Explain an Error Message…** from the Command Palette and paste it in. You can also select any error text (a stack trace in a log file, compiler output in a terminal dump) and choose **ClearError: Explain Selected Error Text**.
 
 ## Settings
 

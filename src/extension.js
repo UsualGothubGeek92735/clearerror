@@ -56,6 +56,7 @@ function activate(context) {
     vscode.commands.registerCommand('clearerror.focus', () => vscode.commands.executeCommand('clearerror.errors.focus')),
     vscode.commands.registerCommand('clearerror.refresh', () => refreshAll()),
     vscode.commands.registerCommand('clearerror.explainText', explainTextCommand),
+    vscode.commands.registerCommand('clearerror.explainSelection', explainSelectionCommand),
     vscode.commands.registerCommand('clearerror.explainDiagnostic', explainDiagnosticCommand),
     vscode.commands.registerCommand('clearerror.openIssue', openIssue),
 
@@ -257,6 +258,19 @@ async function explainTextCommand() {
 
   const explanation = explainError({ message: text });
   await showExplanation(explanation, 'Pasted message');
+}
+
+async function explainSelectionCommand() {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.selection.isEmpty) {
+    vscode.window.showInformationMessage('ClearError: select the error text first.');
+    return;
+  }
+  const text = editor.document.getText(editor.selection);
+  if (!text.trim()) return;
+  const explanation = explainError({ message: text, languageId: editor.document.languageId });
+  const location = `${vscode.workspace.asRelativePath(editor.document.uri)} (selection)`;
+  await showExplanation(explanation, location);
 }
 
 async function explainDiagnosticCommand(uri, diagnostic) {
