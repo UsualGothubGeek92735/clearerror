@@ -1,0 +1,144 @@
+{
+  "name": "clearerror",
+  "displayName": "ClearError",
+  "description": "Turns cryptic compiler, linter and runtime errors into plain English: what is wrong, why it happened, and how to fix it. Works with every programming language.",
+  "version": "0.1.0",
+  "publisher": "usualgothubgeek92735",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "error",
+    "errors",
+    "explain",
+    "diagnostics",
+    "debug",
+    "fix",
+    "all languages"
+  ],
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/UsualGothubGeek92735/clearerror.git"
+  },
+  "bugs": {
+    "url": "https://github.com/UsualGothubGeek92735/clearerror/issues"
+  },
+  "homepage": "https://github.com/UsualGothubGeek92735/clearerror#readme",
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "clearerror",
+          "title": "ClearError",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "clearerror": [
+        {
+          "id": "clearerror.errors",
+          "name": "Explained Problems",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "clearerror.errors",
+        "contents": "No problems right now. $(check)\n\nWhen your language tools report an error, ClearError explains it here in plain English.\n\n[Explain an error message](command:clearerror.explainText)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "clearerror.focus",
+        "title": "Focus Problems",
+        "category": "ClearError"
+      },
+      {
+        "command": "clearerror.explainText",
+        "title": "Explain an Error Message…",
+        "category": "ClearError"
+      },
+      {
+        "command": "clearerror.explainDiagnostic",
+        "title": "Explain This Problem",
+        "category": "ClearError"
+      },
+      {
+        "command": "clearerror.refresh",
+        "title": "Refresh",
+        "category": "ClearError",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "clearerror.refresh",
+          "when": "view == clearerror.errors",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "clearerror.explainDiagnostic",
+          "when": "editorFocus",
+          "group": "clearerror"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ClearError",
+      "properties": {
+        "clearerror.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Turn ClearError on or off."
+        },
+        "clearerror.inlineHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a short plain-English hint at the end of lines that contain a problem."
+        },
+        "clearerror.inlineHints.maxLength": {
+          "type": "number",
+          "default": 60,
+          "minimum": 20,
+          "maximum": 200,
+          "description": "Maximum number of characters shown in an inline hint."
+        },
+        "clearerror.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Add plain-English explanations to the hover card over a problem."
+        },
+        "clearerror.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the number of explained problems in the status bar."
+        },
+        "clearerror.showWarnings": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include warnings, not just errors."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "package": "node scripts/package-vsix.js",
+    "release": "bash scripts/release.sh"
+  }
+}
